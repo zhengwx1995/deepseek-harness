@@ -68,6 +68,17 @@ describe('MarkdownText', () => {
     expect(screen.getByRole('link', { name: 'https://deepseek.com' })).toBeTruthy()
   })
 
+  it('keeps single tildes literal while preserving double-tilde strikethrough', () => {
+    const text = '有1~2的结果落在3~4的范围内。\n\n~~删除线仍然生效~~'
+    for (const streaming of [false, true]) {
+      const rendered = render(<MarkdownText text={text} streaming={streaming} />)
+      expect(rendered.container.textContent).toContain('有1~2的结果落在3~4的范围内。')
+      expect(rendered.container.querySelectorAll('del')).toHaveLength(1)
+      expect(rendered.container.querySelector('del')?.textContent).toBe('删除线仍然生效')
+      rendered.unmount()
+    }
+  })
+
   it('closes punctuation-terminated strong emphasis before adjacent CJK text', () => {
     const cases = [
       ['**注意：**内容', '注意：'],
