@@ -19,13 +19,14 @@ import { mathCompatibility } from './mathCompatibility.ts'
 
 /**
  * Parse GFM markdown (the streaming arm's grammar: no math, so incomplete
- * TeX never flashes KaTeX errors mid-stream).
+ * TeX never flashes KaTeX errors mid-stream). GFM strikethrough uses `~~`
+ * delimiters only; single tildes remain literal text.
  * @param text - Markdown source.
  * @returns The mdast root.
  */
 export function parseGfm(text: string): Root {
   return fromMarkdown(text, {
-    extensions: [gfm(), cjkFriendlyStrong()],
+    extensions: [gfm({ singleTilde: false }), cjkFriendlyStrong()],
     mdastExtensions: [gfmFromMarkdown()],
   })
 }
@@ -38,7 +39,7 @@ export function parseGfm(text: string): Root {
  */
 export function parseGfmWithMath(text: string): Root {
   return fromMarkdown(text, {
-    extensions: [gfm(), cjkFriendlyStrong(), mathCompatibility(), math()],
+    extensions: [gfm({ singleTilde: false }), cjkFriendlyStrong(), mathCompatibility(), math()],
     mdastExtensions: [gfmFromMarkdown(), mathFromMarkdown()],
   })
 }
